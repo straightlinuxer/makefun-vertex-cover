@@ -21,11 +21,8 @@ reduced subproblem it meets, keyed by its bitmask.
 import os
 
 
-def solve_graph(n, edges):
-    adj = [0] * n
-    for u, v in edges:
-        adj[u] |= 1 << v
-        adj[v] |= 1 << u
+def max_independent_set(adj):
+    n = len(adj)
     memo = {}
 
     def mis(P):
@@ -82,7 +79,7 @@ def solve_graph(n, edges):
         memo[P] = best
         return extra + best
 
-    return n - mis((1 << n) - 1)
+    return mis((1 << n) - 1)
 
 
 def main():
@@ -96,11 +93,14 @@ def main():
         n = int(tokens[pos])
         m = int(tokens[pos + 1])
         pos += 2
-        edges = []
+        adj = [0] * n
         for _ in range(m):
-            edges.append((int(tokens[pos]), int(tokens[pos + 1])))
+            u = int(tokens[pos])
+            v = int(tokens[pos + 1])
             pos += 2
-        answers.append(solve_graph(n, edges))
+            adj[u] |= 1 << v
+            adj[v] |= 1 << u
+        answers.append(n - max_independent_set(adj))
     os.makedirs("/output", exist_ok=True)
     out_name = name[:-3] + ".out" if name.endswith(".in") else name + ".out"
     with open(os.path.join("/output", out_name), "w") as f:
